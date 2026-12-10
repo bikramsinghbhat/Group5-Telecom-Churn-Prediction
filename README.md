@@ -74,7 +74,7 @@ print(model.predict_proba(X)[:5, 1])   # churn probability of the first 5 custom
 
 ## Team (Group 5)
 
-Bhat Bikram Singh (2317146) · Zulqarnain Syed Muhammad (2317463) · Ali Raza (2317462) · Chand Anup · Machamasi Nirjala (2317137) · Nath Rashmi (2317127) · Umer Adam (2317464) · Rabnawaz (2317465)
+Bhat Bikram Singh (Leader-2317146) · Zulqarnain Syed Muhammad (2317463) · Ali Raza (2317462) · Chand Anup (2317173) · Machamasi Nirjala (2317137) · Nath Rashmi (2317127) · Umer Adam (2317464) · Rabnawaz (2317465)
 
 ## Data source and limitations
 
