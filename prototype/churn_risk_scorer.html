@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Churn Risk Scorer – Group 5 Prototype</title>
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);--bg:#f4f7fb;--card:#fff;--ink:#0b1b3a;--mute:#5a6a85;--line:#d5deec;--acc:#0a9fbf;--warn:#d98a00;--bad:#d6334a;--ok:#1f9d6b}
+:root:not([data-theme="light"]){}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0a1a3a;--card:#11264f;--ink:#eaf2ff;--mute:#9db1d4;--line:#27427a;--acc:#22d3ee;--warn:#f59e0b;--bad:#ff6b81;--ok:#34d399}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0a1a3a;--card:#11264f;--ink:#eaf2ff;--mute:#9db1d4;--line:#27427a;--acc:#22d3ee;--warn:#f59e0b;--bad:#ff6b81;--ok:#34d399}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 Calibri,Arial,sans-serif}
+.wrap{max-width:1040px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:24px;margin:0}.sub{color:var(--mute);margin:2px 0 16px}
+.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:16px}@media(max-width:820px){.grid{grid-template-columns:1fr}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+h2{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--acc);margin:0 0 10px}
+.f{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+label{display:flex;flex-direction:column;font-size:12px;color:var(--mute);gap:3px}
+select,input[type=number]{background:var(--bg);color:var(--ink);border:1px solid var(--line);border-radius:8px;padding:7px;font:inherit}
+.pre{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+button{background:var(--bg);color:var(--ink);border:1px solid var(--acc);border-radius:20px;padding:6px 12px;cursor:pointer;font:inherit;font-size:13px}
+button:hover{background:var(--acc);color:#04132b}
+.big{font-size:56px;font-weight:700;line-height:1}.tier{display:inline-block;padding:3px 12px;border-radius:20px;font-weight:700;color:#04132b;margin-left:8px;vertical-align:middle;font-size:14px}
+.bar{height:12px;background:var(--bg);border-radius:6px;position:relative;margin:12px 0;border:1px solid var(--line)}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:6px}.bar b{position:absolute;top:-4px;bottom:-4px;width:2px;background:var(--ink)}
+.dr{display:grid;grid-template-columns:150px 1fr 54px;align-items:center;gap:8px;font-size:13px;margin:5px 0}
+.dr span.t{height:10px;background:var(--bg);border-radius:5px;position:relative}.dr span.t u{position:absolute;top:0;bottom:0;border-radius:5px;text-decoration:none}
+.note{font-size:12px;color:var(--mute);margin-top:12px}
+input[type=range]{width:100%;accent-color:var(--acc)}
+</style></head><body><div class="wrap">
+<h1>Churn Risk Scorer</h1>
+<p class="sub">Group 5 prototype · Logistic Regression pipeline from the OSEMN notebook · runs fully in your browser</p>
+<div class="grid">
+<div class="card"><h2>Customer profile</h2>
+<div class="pre" id="pre"></div>
+<div class="f" id="form"></div></div>
+<div>
+<div class="card"><h2>Predicted churn risk</h2>
+<div><span class="big" id="p">–</span><span class="tier" id="tier"></span></div>
+<div class="bar"><i id="fill"></i><b id="cut"></b></div>
+<label>Alert threshold: <span id="thv" style="color:var(--ink)">0.50</span>
+<input type="range" id="th" min="0.2" max="0.7" step="0.05" value="0.5"></label>
+<p id="act" style="margin:10px 0 0"></p></div>
+<div class="card" style="margin-top:16px"><h2>What drives this score</h2><div id="drv"></div>
+<p class="note">Bars show each feature's push on the log-odds of churn (right = raises risk). This is association learned from the IBM Telco sample, not proof of cause. Test-set recall at 0.50: 78.3%.</p></div>
+</div></div></div>
+<script>
+const M={"intercept":-0.3068284373860668,"num":{"SeniorCitizen":{"mean":0.16329428470003549,"scale":0.3696339558053876,"coef":0.05714107198775547},"tenure":{"mean":32.48509052183174,"scale":24.56656301538815,"coef":-1.1235888074250477},"MonthlyCharges":{"mean":64.92996095136671,"scale":30.135430576006627,"coef":-0.6635813703899115},"TotalCharges":{"mean":2301.3199503017395,"scale":2277.606686938009,"coef":0.45721054648134013}},"cat":{"gender":{"Female":-0.11133906621008183,"Male":-0.0789024106290415},"Partner":{"No":-0.10301050530608476,"Yes":-0.08723097153303505},"Dependents":{"No":0.01886136717018887,"Yes":-0.20910284400931134},"PhoneService":{"No":-0.10938249894710032,"Yes":-0.08085897789202634},"MultipleLines":{"No":-0.2134152890079964,"No phone service":-0.10938249894710032,"Yes":0.13255631111597224},"InternetService":{"DSL":-0.6210094851783845,"Fiber optic":0.7053364815549934,"No":-0.27456847321572897},"OnlineSecurity":{"No":0.19785627732913005,"No internet service":-0.27456847321572897,"Yes":-0.1135292809525168},"OnlineBackup":{"No":0.06847979292010999,"No internet service":-0.27456847321572897,"Yes":0.015847203456497153},"DeviceProtection":{"No":0.010310399698495072,"No internet service":-0.27456847321572897,"Yes":0.0740165966781134},"TechSupport":{"No":0.163784925245011,"No internet service":-0.27456847321572897,"Yes":-0.07945792886840426},"StreamingTV":{"No":-0.17771059732268604,"No internet service":-0.27456847321572897,"Yes":0.2620375936992976},"StreamingMovies":{"No":-0.19065139614977217,"No internet service":-0.27456847321572897,"Yes":0.27497839252638256},"Contract":{"Month-to-month":0.6633988113478427,"One year":-0.0723836184384931,"Two year":-0.7812566697484704},"PaperlessBilling":{"No":-0.2633645958544625,"Yes":0.07312311901533976},"PaymentMethod":{"Bank transfer (automatic)":-0.16409157694140722,"Credit card (automatic)":-0.16056592750856333,"Electronic check":0.23880521999258744,"Mailed check":-0.10438919238174095}}},PRE={"High risk":{"gender":"Male","SeniorCitizen":1,"Partner":"Yes","Dependents":"No","tenure":1,"PhoneService":"Yes","MultipleLines":"Yes","InternetService":"Fiber optic","OnlineSecurity":"No","OnlineBackup":"No","DeviceProtection":"No","TechSupport":"No","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"Month-to-month","PaperlessBilling":"Yes","PaymentMethod":"Electronic check","MonthlyCharges":95.1,"TotalCharges":95.1,"_id":"5178-LMXOP","_p":0.938,"_rank":1},"Borderline":{"gender":"Female","SeniorCitizen":0,"Partner":"No","Dependents":"No","tenure":12,"PhoneService":"No","MultipleLines":"No phone service","InternetService":"DSL","OnlineSecurity":"No","OnlineBackup":"Yes","DeviceProtection":"Yes","TechSupport":"Yes","StreamingTV":"Yes","StreamingMovies":"Yes","Contract":"One year","PaperlessBilling":"No","PaymentMethod":"Electronic check","MonthlyCharges":60.65,"TotalCharges":743.3,"_id":"7750-EYXWZ","_p":0.5,"_rank":582},"Low risk":{"gender":"Male","SeniorCitizen":0,"Partner":"Yes","Dependents":"Yes","tenure":66,"PhoneService":"Yes","MultipleLines":"No","InternetService":"No","OnlineSecurity":"No internet service","OnlineBackup":"No internet service","DeviceProtection":"No internet service","TechSupport":"No internet service","StreamingTV":"No internet service","StreamingMovies":"No internet service","Contract":"Two year","PaperlessBilling":"Yes","PaymentMethod":"Mailed check","MonthlyCharges":19.75,"TotalCharges":1344.5,"_id":"7729-XBTWX","_p":0.011,"_rank":1370}};
+const OPT={gender:["Female","Male"],Partner:["No","Yes"],Dependents:["No","Yes"],PhoneService:["No","Yes"],MultipleLines:["No","No phone service","Yes"],InternetService:["DSL","Fiber optic","No"],OnlineSecurity:["No","No internet service","Yes"],OnlineBackup:["No","No internet service","Yes"],DeviceProtection:["No","No internet service","Yes"],TechSupport:["No","No internet service","Yes"],StreamingTV:["No","No internet service","Yes"],StreamingMovies:["No","No internet service","Yes"],Contract:["Month-to-month","One year","Two year"],PaperlessBilling:["No","Yes"],PaymentMethod:["Bank transfer (automatic)","Credit card (automatic)","Electronic check","Mailed check"]};
+const F=document.getElementById('form');let S={};
+function mk(){F.innerHTML="";
+ [["tenure","Tenure (months)",0,72],["MonthlyCharges","Monthly charges ($)",0,200]].forEach(([k,l])=>{F.insertAdjacentHTML('beforeend',`<label>${l}<input type="number" id="${k}" min="0" step="${k=='tenure'?1:0.05}"></label>`)});
+ F.insertAdjacentHTML('beforeend',`<label>Total charges ($)<input type="number" id="TotalCharges" min="0" step="0.05"></label><label>Senior citizen<select id="SeniorCitizen"><option value="0">No</option><option value="1">Yes</option></select></label>`);
+ for(const k in OPT)F.insertAdjacentHTML('beforeend',`<label>${k.replace(/([A-Z])/g,' $1').trim()}<select id="${k}">${OPT[k].map(o=>`<option>${o}</option>`).join("")}</select></label>`);
+ F.querySelectorAll('input,select').forEach(e=>e.addEventListener('input',()=>{if(e.id=='tenure'||e.id=='MonthlyCharges'){tc.value=(+tenure.value*+MonthlyCharges.value).toFixed(2)}run()}));}
+function load(d){for(const k in d)if(k[0]!='_'&&document.getElementById(k))document.getElementById(k).value=d[k];run()}
+function run(){let z=M.intercept,c={};
+ for(const k in M.num){const v=+document.getElementById(k).value||0,d=M.num[k],t=(v-d.mean)/d.scale*d.coef;z+=t;c[k]=t}
+ for(const k in M.cat){const t=M.cat[k][document.getElementById(k).value]||0;z+=t;c[k]=t}
+ const p=1/(1+Math.exp(-z)),th=+document.getElementById('th').value;
+ document.getElementById('thv').textContent=th.toFixed(2);
+ const hi=p>=th,col=p>=0.7?'var(--bad)':hi?'var(--warn)':'var(--ok)';
+ document.getElementById('p').textContent=(p*100).toFixed(1)+'%';
+ const t=document.getElementById('tier');t.textContent=p>=0.7?'HIGH':hi?'AT RISK':'LOW';t.style.background=col;
+ const f=document.getElementById('fill');f.style.width=(p*100)+'%';f.style.background=col;document.getElementById('cut').style.left=(th*100)+'%';
+ const ct=Contract.value;
+ document.getElementById('act').textContent=hi?(ct=='Month-to-month'?'Suggested action: offer a 12-month contract incentive and a check-in call.':'Suggested action: proactive service review and a loyalty offer.'):'Suggested action: no retention offer needed now; keep monitoring.';
+ const top=Object.entries(c).sort((a,b)=>Math.abs(b[1])-Math.abs(a[1])).slice(0,7),mx=Math.max(...top.map(x=>Math.abs(x[1])),.5);
+ document.getElementById('drv').innerHTML=top.map(([k,v])=>{const w=Math.abs(v)/mx*50,pos=v>0;return `<div class="dr"><span>${k.replace(/([A-Z])/g,' $1').trim()}</span><span class="t"><u style="${pos?'left:50%':'right:50%'};width:${w}%;background:${pos?'var(--bad)':'var(--ok)'}"></u></span><span>${v>0?'+':''}${v.toFixed(2)}</span></div>`}).join("");}
+mk();const P=document.getElementById('pre');
+for(const k in PRE){const b=document.createElement('button');b.textContent=`${k} · ${PRE[k]._id}`;b.onclick=()=>load(PRE[k]);P.appendChild(b)}
+document.getElementById('th').addEventListener('input',run);load(PRE['High risk']);
+</script></body></html>
